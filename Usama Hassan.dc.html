@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0A0B;--bg2:#0E0E11;--bg3:#141419;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--text:#ECECEE;--muted:#8C8C94;--faint:#5A5A62;--green:#00FF94;--cyan:#00D9FF;--glow:rgba(0,255,148,.14)}
+*{box-sizing:border-box}
+.site{position:relative;background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.5;overflow-x:hidden;min-height:100vh;-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:46px 46px;opacity:.35;mask-image:radial-gradient(ellipse 120% 90% at 50% 0%,#000 25%,transparent 80%)}
+.bg-glow{position:fixed;top:-20vh;left:50%;transform:translateX(-50%);width:90vw;height:70vh;z-index:0;pointer-events:none;background:radial-gradient(ellipse at center,var(--glow),transparent 65%);filter:blur(20px)}
+.wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:0 28px}
+a{color:inherit;text-decoration:none}
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:all .35s cubic-bezier(.4,0,.2,1)}
+.nav-inner{max-width:1180px;margin:0 auto;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;transition:padding .35s}
+.nav.scrolled{background:rgba(10,10,11,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav.scrolled .nav-inner{padding:12px 28px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:600;letter-spacing:-.01em}
+.brand-mark{width:30px;height:30px;border:1px solid var(--green);border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--green);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;box-shadow:0 0 16px var(--glow)}
+.brand-name{font-size:15px}
+.brand-sub{color:var(--faint);font-size:12px;margin-left:2px}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-link{font-size:13.5px;color:var(--muted);font-weight:500;transition:color .2s;position:relative}
+.nav-link:hover{color:var(--text)}
+.nav-link::after{content:'';position:absolute;left:0;bottom:-5px;width:0;height:1px;background:var(--green);transition:width .25s}
+.nav-link:hover::after{width:100%}
+.nav-cta{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--green);border:1px solid var(--green);padding:8px 15px;border-radius:8px;transition:all .25s}
+.nav-cta:hover{background:var(--green);color:#04140C;box-shadow:0 0 22px var(--glow)}
+.nav-burger{display:none;flex-direction:column;gap:5px;width:42px;height:42px;align-items:center;justify-content:center;background:transparent;border:1px solid var(--line2);border-radius:10px;cursor:pointer;transition:border-color .25s}
+.nav-burger:hover{border-color:var(--green)}
+.nav-burger span{display:block;width:18px;height:1.8px;background:var(--text);border-radius:2px;transition:transform .3s,opacity .3s}
+.nav.menu-open .nav-burger span:nth-child(1){transform:translateY(6.8px) rotate(45deg);background:var(--green)}
+.nav.menu-open .nav-burger span:nth-child(2){opacity:0}
+.nav.menu-open .nav-burger span:nth-child(3){transform:translateY(-6.8px) rotate(-45deg);background:var(--green)}
+.mobile-menu{display:none;position:fixed;top:0;left:0;right:0;z-index:49;background:rgba(10,10,11,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:84px 28px 28px;flex-direction:column;gap:4px;transform:translateY(-12px);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.nav.menu-open + .mobile-menu{transform:translateY(0);opacity:1;pointer-events:auto}
+.mm-link{font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--text);padding:15px 4px;border-bottom:1px solid var(--line);transition:color .2s}
+.mm-link:hover,.mm-link:active{color:var(--green)}
+.mm-cta{margin-top:18px;text-align:center}
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:118px 0 90px;overflow:hidden}
+.hero-wrap{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:0 28px;width:100%;display:flex;align-items:center;gap:40px;justify-content:space-between}
+#hero-canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%}
+.hero-inner{position:relative;z-index:3;flex:1;min-width:0;max-width:560px}
+.hero-photo{position:relative;flex:0 0 40%;align-self:stretch;min-height:560px;z-index:2;background:url(assets/usama-portrait.png) center 12%/cover no-repeat;border-radius:20px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+.hero-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.55),transparent 24%,transparent 62%,rgba(10,10,11,.85)),linear-gradient(90deg,rgba(10,10,11,.85),rgba(10,10,11,.35) 24%,transparent 46%)}
+.hero-photo::before{content:'';position:absolute;left:0;top:8%;bottom:8%;width:1px;background:linear-gradient(180deg,transparent,var(--green),transparent);opacity:.45;z-index:1}
+.term{display:inline-flex;align-items:center;gap:0;font-size:13.5px;background:rgba(14,14,17,.6);border:1px solid var(--line);border-radius:10px;padding:11px 16px;margin-bottom:30px;backdrop-filter:blur(6px);max-width:none;white-space:nowrap}
+.term-prompt{color:var(--green);margin-right:9px;white-space:nowrap}
+.term-out{color:var(--muted)}
+.term-cur{color:var(--green);animation:blink 1.1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.hero-h1{font-size:clamp(40px,7vw,82px);line-height:1.02;font-weight:600;letter-spacing:-.03em;margin:0 0 26px}
+.cycle{color:var(--green);text-shadow:0 0 30px var(--glow);display:inline-block;text-align:left;white-space:nowrap;vertical-align:bottom}
+.hero-h1{white-space:nowrap}
+@media(max-width:560px){.hero-h1{white-space:normal}.cycle{white-space:nowrap}}
+.cur{color:var(--green);font-weight:300;animation:blink 1.1s step-end infinite}
+.hero-h1-sub{color:var(--text)}
+.hero-sub{font-size:clamp(16px,2vw,20px);color:var(--muted);max-width:380px;margin:0 0 38px;line-height:1.55}
+.hero-sub b{color:var(--text);font-weight:500}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+.btn{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;padding:14px 26px;border-radius:10px;cursor:pointer;transition:all .25s;display:inline-flex;align-items:center;gap:10px;border:1px solid transparent}
+.btn-primary{background:var(--green);color:#04140C;font-weight:700}
+.btn-primary:hover{box-shadow:0 0 30px var(--glow);transform:translateY(-2px)}
+.btn-ghost{background:transparent;border-color:var(--line2);color:var(--text)}
+.btn-ghost:hover{border-color:var(--green);color:var(--green);transform:translateY(-2px)}
+.scroll-ind{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--faint);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:.18em}
+.scroll-mouse{width:22px;height:36px;border:1.5px solid var(--line2);border-radius:12px;position:relative}
+.scroll-mouse::after{content:'';position:absolute;left:50%;top:7px;transform:translateX(-50%);width:3px;height:7px;border-radius:2px;background:var(--green);animation:scrolldot 1.6s infinite}
+@keyframes scrolldot{0%{opacity:0;top:7px}40%{opacity:1}80%{opacity:0;top:17px}100%{opacity:0}}
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.stat{background:var(--bg2);padding:26px 24px}
+.stat-num{font-family:'JetBrains Mono',monospace;font-size:clamp(28px,3.4vw,40px);font-weight:700;color:var(--green);letter-spacing:-.02em;line-height:1}
+.stat-label{color:var(--muted);font-size:13px;margin-top:9px}
+/* SECTION */
+.section{position:relative;z-index:2;padding:96px 0}
+.section-head{margin-bottom:48px;max-width:680px}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--green);letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.eyebrow::before{content:'';width:26px;height:1px;background:var(--green)}
+.section-title{font-size:clamp(30px,4.4vw,48px);font-weight:600;letter-spacing:-.025em;margin:0 0 14px;line-height:1.05}
+.section-desc{color:var(--muted);font-size:16.5px;line-height:1.6}
+/* CASE CARDS */
+.cases{display:flex;flex-direction:column;gap:20px}
+.case-card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .3s,box-shadow .3s,transform .3s}
+.case-card:hover{border-color:var(--line2);box-shadow:0 0 40px rgba(0,0,0,.4)}
+.case-card.featured{border-color:rgba(0,255,148,.28)}
+.case-card.featured:hover{box-shadow:0 0 50px var(--glow)}
+.case-top{padding:30px 32px;cursor:pointer;display:flex;gap:24px;align-items:flex-start;justify-content:space-between}
+.case-l{flex:1;min-width:0}
+.case-flag{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--green);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;display:inline-flex;align-items:center;gap:8px}
+.case-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.case-title{font-size:clamp(22px,2.8vw,30px);font-weight:600;letter-spacing:-.02em;margin:0 0 6px}
+.case-meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13.5px;margin-bottom:16px}
+.case-meta .mono{color:var(--cyan)}
+.case-summary{color:var(--muted);font-size:15.5px;line-height:1.6;max-width:760px;margin:0 0 18px}
+.case-summary b{color:var(--text);font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);background:var(--bg3);border:1px solid var(--line);padding:5px 11px;border-radius:7px;transition:all .2s}
+.tag:hover{color:var(--green);border-color:rgba(0,255,148,.4)}
+.case-toggle{flex-shrink:0;width:44px;height:44px;border-radius:11px;border:1px solid var(--line2);background:transparent;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;font-size:22px}
+.case-toggle:hover{border-color:var(--green);color:var(--green)}
+.case-card.open .case-toggle{transform:rotate(45deg);border-color:var(--green);color:var(--green)}
+.case-detail{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.4,0,.2,1)}
+.case-detail-inner{padding:0 32px 32px;border-top:1px solid var(--line);margin-top:4px;padding-top:26px}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.dfeat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px 18px}
+.dfeat-h{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan);letter-spacing:.06em;margin-bottom:9px}
+.dfeat-b{color:var(--muted);font-size:14px;line-height:1.55}
+.dfeat-b b{color:var(--text);font-weight:500}
+/* BOTS */
+.bots{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.bot-card{background:linear-gradient(180deg,var(--bg2),var(--bg));border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.bot-card:hover{border-color:var(--line2);box-shadow:0 0 40px rgba(0,0,0,.45)}
+.bot-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--bg3)}
+.bot-name{font-family:'JetBrains Mono',monospace;font-size:13.5px;font-weight:500}
+.bot-name .ch{color:var(--green)}
+.bot-live{display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green);letter-spacing:.1em}
+.bot-live .d{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.bot-body{padding:22px 20px}
+.bot-desc{color:var(--muted);font-size:14.5px;line-height:1.6;margin:0 0 20px}
+.bot-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.bstat{background:var(--bg);padding:15px 16px}
+.bstat-l{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--faint);letter-spacing:.05em;text-transform:uppercase;margin-bottom:7px}
+.bstat-v{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.up{color:var(--green)}.cy{color:var(--cyan)}.neu{color:var(--text)}
+.bot-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+/* RESEARCH */
+.filters{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:30px}
+.filter-btn{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--muted);background:var(--bg2);border:1px solid var(--line);padding:9px 16px;border-radius:9px;cursor:pointer;transition:all .22s}
+.filter-btn:hover{color:var(--text);border-color:var(--line2)}
+.filter-btn.active{color:#04140C;background:var(--green);border-color:var(--green);font-weight:700;box-shadow:0 0 20px var(--glow)}
+.research-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.research-card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:24px 22px;transition:all .35s;position:relative;overflow:hidden}
+.research-card:hover{border-color:rgba(0,255,148,.3);transform:translateY(-4px)}
+.research-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--green),var(--cyan));transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.research-card:hover::before{transform:scaleX(1)}
+.research-card.hide{display:none}
+.rc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.rc-topic{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan);letter-spacing:.08em;text-transform:uppercase}
+.rc-since{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--faint)}
+.rc-title{font-size:18px;font-weight:600;margin:0 0 10px;letter-spacing:-.01em}
+.rc-body{color:var(--muted);font-size:14px;line-height:1.55}
+/* SKILLS */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.skill-card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:26px 24px;transition:all .3s}
+.skill-card:hover{border-color:var(--line2)}
+.sk-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sk-layer{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint);letter-spacing:.06em}
+.sk-title{font-size:19px;font-weight:600;margin:0 0 16px;letter-spacing:-.01em}
+.sk-meter{height:4px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-bottom:18px}
+.sk-meter-fill{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:3px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.sk-pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);background:var(--bg3);border:1px solid var(--line);padding:6px 11px;border-radius:7px;transition:all .2s;cursor:default}
+.pill:hover{color:var(--green);border-color:rgba(0,255,148,.4);box-shadow:0 0 14px var(--glow)}
+/* TIMELINE */
+.timeline{position:relative;padding-left:34px}
+.timeline::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:1px;background:linear-gradient(180deg,var(--green),var(--line) 60%,transparent)}
+.tl-item{position:relative;padding-bottom:40px}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-34px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:2px solid var(--green);box-shadow:0 0 12px var(--glow)}
+.tl-period{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--cyan);margin-bottom:8px}
+.tl-role{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:0 0 3px}
+.tl-org{color:var(--green);font-size:14.5px;font-weight:500;margin-bottom:12px}
+.tl-desc{color:var(--muted);font-size:15px;line-height:1.6;max-width:720px}
+.tl-desc b{color:var(--text);font-weight:500}
+/* CREDS */
+/* ENDORSEMENTS */
+/* COMMUNITY */
+.community-feat{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);min-height:540px;display:flex;align-items:flex-end;transition:border-color .3s,box-shadow .3s}
+.community-feat:hover{border-color:rgba(0,255,148,.3);box-shadow:0 0 50px rgba(0,0,0,.45)}
+.community-feat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.community-feat:hover img{transform:scale(1.04)}
+.community-feat::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.2),transparent 28%,transparent 50%,rgba(10,10,11,.94)),linear-gradient(90deg,rgba(10,10,11,.72),transparent 58%)}
+.community-cap{position:relative;z-index:2;padding:44px 44px 40px;max-width:620px}
+.community-tag{display:inline-flex;align-items:center;gap:9px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--green);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
+.community-tag .cd{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green);animation:pulse 1.6s infinite}
+.community-h{font-size:clamp(26px,3.6vw,38px);font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0 0 14px}
+.community-d{color:var(--muted);font-size:16px;line-height:1.6}
+.community-d b{color:var(--text);font-weight:500}
+.community-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.endorse-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.endorse-card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px 26px;transition:all .3s;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.endorse-card:hover{border-color:rgba(0,255,148,.28);transform:translateY(-4px);box-shadow:0 0 40px rgba(0,0,0,.4)}
+.endorse-mark{font-family:'JetBrains Mono',monospace;font-size:42px;line-height:.6;color:rgba(0,255,148,.32);margin-bottom:8px}
+.endorse-quote{color:var(--text);font-size:15.5px;line-height:1.62;margin:0 0 22px;flex:1}
+.endorse-quote b{color:var(--green);font-weight:500}
+.endorse-foot{display:flex;align-items:center;gap:14px}
+.endorse-avatar{width:46px;height:46px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;color:#04140C;background:linear-gradient(135deg,var(--green),var(--cyan))}
+.endorse-name{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.endorse-role{color:var(--muted);font-size:12.5px;margin-top:2px}
+.endorse-skill{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--cyan);letter-spacing:.08em;text-transform:uppercase;margin-top:14px}
+.creds-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cred-card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:24px 24px;transition:all .3s}
+.cred-card:hover{border-color:var(--line2)}
+.cred-type{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+.cred-title{font-size:18px;font-weight:600;margin:0 0 5px;letter-spacing:-.01em}
+.cred-org{color:var(--muted);font-size:14px}
+.cred-period{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint);margin-top:8px}
+.cred-list{display:flex;flex-direction:column;gap:11px;margin-top:4px}
+.cred-li{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:14.5px;line-height:1.5}
+.cred-li .mk{color:var(--green);font-family:'JetBrains Mono',monospace;flex-shrink:0}
+.cred-li b{color:var(--text);font-weight:500}
+/* CONTACT */
+.contact{position:relative;z-index:2;padding:96px 0 70px}
+.contact-card{background:linear-gradient(160deg,var(--bg2),var(--bg));border:1px solid rgba(0,255,148,.22);border-radius:24px;padding:56px 48px;text-align:center;position:relative;overflow:hidden;box-shadow:0 0 60px rgba(0,255,148,.06)}
+.contact-glow{position:absolute;top:-40%;left:50%;transform:translateX(-50%);width:70%;height:80%;background:radial-gradient(ellipse,var(--glow),transparent 70%);pointer-events:none}
+.contact-title{font-size:clamp(28px,4vw,44px);font-weight:600;letter-spacing:-.025em;margin:0 0 16px;position:relative}
+.contact-desc{color:var(--muted);font-size:16.5px;line-height:1.6;max-width:560px;margin:0 auto 28px;position:relative}
+.services{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:34px;position:relative}
+.svc{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--cyan);border:1px solid var(--line2);padding:8px 15px;border-radius:8px}
+.socials{display:flex;flex-wrap:wrap;gap:13px;justify-content:center;position:relative}
+.social-link{display:inline-flex;align-items:center;gap:9px;font-family:'JetBrains Mono',monospace;font-size:13.5px;color:var(--text);background:var(--bg3);border:1px solid var(--line);padding:12px 20px;border-radius:10px;transition:all .25s}
+.social-link:hover{border-color:var(--green);color:var(--green);transform:translateY(-2px);box-shadow:0 0 22px var(--glow)}
+.footer{text-align:center;padding:40px 0 30px;color:var(--faint);font-family:'JetBrains Mono',monospace;font-size:12.5px;position:relative;z-index:2;border-top:1px solid var(--line);margin-top:60px}
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+/* RESPONSIVE */
+@media(max-width:860px){.nav-links{display:none}.nav-burger{display:flex}.mobile-menu{display:flex}.endorse-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.hero-wrap{flex-direction:column;align-items:stretch;gap:0}.hero-photo{flex:none;order:-1;width:auto;min-height:0;height:320px;margin:0 -28px 30px;border-radius:0;background-position:center 8%;-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent);mask-image:linear-gradient(180deg,#000 66%,transparent)}.hero-photo::before{display:none}.hero-photo::after{background:linear-gradient(90deg,rgba(0,217,255,.05),transparent 60%)}.bots{grid-template-columns:1fr}.creds-grid{grid-template-columns:1fr}.case-top{padding:24px 22px;flex-direction:row}.case-detail-inner{padding:0 22px 26px;padding-top:24px}.hero{padding:120px 0 80px;flex-direction:column}.section{padding:72px 0}.contact-card{padding:40px 24px}.term{font-size:12px}}
+@media(max-width:480px){.stats{grid-template-columns:1fr 1fr}.bot-grid{grid-template-columns:1fr}.community-feat{min-height:440px}.community-cap{padding:28px 24px 26px}}
+@media print{.reveal{opacity:1!important;transform:none!important}.sk-meter-fill{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1!important;transform:none!important;transition:none!important}.sk-meter-fill{transition:none!important}}
+</style>
+</helmet>
+<div class="site" ref="{{ setRoot }}">
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<nav class="nav" data-nav>
+<div class="nav-inner">
+<a href="#top" class="brand"><span class="brand-mark">UH</span><span><span class="brand-name">Usama Hassan</span> <span class="brand-sub mono">/ blockchain</span></span></a>
+<div class="nav-links">
+<a href="#work" class="nav-link" data-scroll>Work</a>
+<a href="#trading" class="nav-link" data-scroll>Trading</a>
+<a href="#research" class="nav-link" data-scroll>Research</a>
+<a href="#skills" class="nav-link" data-scroll>Skills</a>
+<a href="#experience" class="nav-link" data-scroll>Experience</a>
+<a href="#contact" class="nav-cta" data-scroll>Work With Me</a>
+</div>
+<button class="nav-burger" data-burger aria-label="Menu"><span></span><span></span><span></span></button>
+</div>
+</nav>
+<div class="mobile-menu" data-mobile-menu>
+<a href="#work" class="mm-link" data-scroll data-mm>Work</a>
+<a href="#trading" class="mm-link" data-scroll data-mm>Trading</a>
+<a href="#research" class="mm-link" data-scroll data-mm>Research</a>
+<a href="#skills" class="mm-link" data-scroll data-mm>Skills</a>
+<a href="#experience" class="mm-link" data-scroll data-mm>Experience</a>
+<a href="#endorsements" class="mm-link" data-scroll data-mm>Endorsements</a>
+<a href="#community" class="mm-link" data-scroll data-mm>Community</a>
+<a href="#contact" class="btn btn-primary mm-cta" data-scroll data-mm>Work With Me →</a>
+</div>
+
+<header class="hero" id="top">
+<canvas id="hero-canvas"></canvas>
+<div class="hero-wrap">
+<div class="hero-inner">
+<div class="term mono"><span class="term-prompt">&gt; whoami</span><span class="term-out" data-whoami></span><span class="term-cur">▋</span></div>
+<h1 class="hero-h1">Blockchain<br><span class="cycle" data-cycle>Architect</span><span class="cur">_</span></h1>
+<p class="hero-sub">Currently <b>Technical Lead — Blockchain at Exbotix</b>, architecting an L1 chain, a crypto exchange, and a native stablecoin out of Kuala Lumpur. ~9 years on-chain since 2017 — shipping protocols, smart contracts, and the bots that trade them.</p>
+<div class="hero-ctas">
+<a href="#work" class="btn btn-primary" data-scroll>View Work →</a>
+<a href="#contact" class="btn btn-ghost" data-scroll>Work With Me</a>
+</div>
+</div>
+<div class="hero-photo" role="img" aria-label="Usama Hassan"></div>
+</div>
+<div class="scroll-ind"><div class="scroll-mouse"></div><span>SCROLL</span></div>
+</header>
+
+<section class="section" style="padding-top:40px">
+<div class="wrap">
+<div class="stats reveal">
+<div class="stat"><div class="stat-num" data-count="9" data-suffix="">0</div><div class="stat-label">Years on-chain · since 2017</div></div>
+<div class="stat"><div class="stat-num" data-count="15" data-suffix="+">0</div><div class="stat-label">Networks integrated</div></div>
+<div class="stat"><div class="stat-num" data-count="10" data-prefix="$" data-suffix="M+">0</div><div class="stat-label">FDV reached ($CHAR)</div></div>
+<div class="stat"><div class="stat-num" data-count="3" data-suffix="">0</div><div class="stat-label">Flagship protocols shipped</div></div>
+</div>
+</div>
+</section>
+
+<section class="section" id="work">
+<div class="wrap">
+<div class="section-head reveal">
+<div class="eyebrow">Flagship Work</div>
+<h2 class="section-title">Protocols I've architected & shipped</h2>
+<p class="section-desc">From L1 consensus to charity-token ecosystems. Tap any project to expand the build details.</p>
+</div>
+<div class="cases">
+
+<div class="case-card featured reveal" data-case>
+<div class="case-top" data-case-toggle>
+<div class="case-l">
+<span class="case-flag"><span class="case-dot"></span>Headline Project · Technical Lead</span>
+<h3 class="case-title">Exbotix — L1 Blockchain & Crypto Exchange</h3>
+<div class="case-meta"><span class="mono">NOV 2025 — PRESENT</span><span>Kuala Lumpur</span><span>L1 · CEX · Stablecoin</span></div>
+<p class="case-summary">Architected the full stack of a sovereign ecosystem: <b>chain consensus, L1 validator nodes, a centralized exchange, and a native stablecoin</b>. Designed <b>EXBT tokenomics</b> end-to-end and a custodial wallet spanning <b>15+ network integrations</b> with fiat on-ramp and settlement rails.</p>
+<div class="tags"><span class="tag">L1 Consensus</span><span class="tag">Validator Nodes</span><span class="tag">CEX</span><span class="tag">EXBT Tokenomics</span><span class="tag">Custodial Wallet</span><span class="tag">Fiat On-ramp</span><span class="tag">Cross-chain</span></div>
+</div>
+<button class="case-toggle" aria-label="Expand">+</button>
+</div>
+<div class="case-detail" data-case-detail>
+<div class="case-detail-inner">
+<div class="detail-grid">
+<div class="dfeat"><div class="dfeat-h">CHAIN & NODES</div><div class="dfeat-b">Architected <b>chain consensus</b> and L1 node infrastructure — the base layer the entire ecosystem settles on.</div></div>
+<div class="dfeat"><div class="dfeat-h">EXCHANGE — PHASE 1</div><div class="dfeat-b"><b>Spot & Futures trading</b>, Web3 Wallet, integrated <b>KYC</b>, and an on-platform <b>Arbitrage Bot</b> module.</div></div>
+<div class="dfeat"><div class="dfeat-h">EXBT STABLECOIN</div><div class="dfeat-b">Designed token economics for the native stablecoin and <b>fiat settlement rails</b> connecting on/off-ramps.</div></div>
+<div class="dfeat"><div class="dfeat-h">CUSTODIAL WALLET</div><div class="dfeat-b">Custodial wallet with <b>15+ network integrations</b> and fiat on-ramp for seamless user funding.</div></div>
+<div class="dfeat"><div class="dfeat-h">INTEROPERABILITY</div><div class="dfeat-b">Built <b>cross-chain interoperability</b> so assets and liquidity move across networks natively.</div></div>
+<div class="dfeat"><div class="dfeat-h">ROLE</div><div class="dfeat-b">Technical Lead — owning architecture decisions across consensus, exchange, wallet, and token layers.</div></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="case-card reveal" data-case>
+<div class="case-top" data-case-toggle>
+<div class="case-l">
+<span class="case-flag"><span class="case-dot"></span>ProgrammX · Blockchain Developer</span>
+<h3 class="case-title">STYXY Exchange — $STY</h3>
+<div class="case-meta"><span class="mono">HEALTHCARE-FOCUSED</span><span>Crypto / NFT Exchange</span><span>EVM + Solana</span></div>
+<p class="case-summary">A healthcare-focused crypto and NFT exchange powered by the <b>$STY token</b>. Authored the full smart-contract suite and shipped multi-chain wallet support with cloud-native deployment.</p>
+<div class="tags"><span class="tag">Solidity</span><span class="tag">Tokens / NFTs</span><span class="tag">Staking</span><span class="tag">Vesting</span><span class="tag">DAO</span><span class="tag">Ethereum + Solana</span><span class="tag">AWS / GCP</span></div>
+</div>
+<button class="case-toggle" aria-label="Expand">+</button>
+</div>
+<div class="case-detail" data-case-detail>
+<div class="case-detail-inner">
+<div class="detail-grid">
+<div class="dfeat"><div class="dfeat-h">SMART CONTRACTS</div><div class="dfeat-b">Contracts for <b>tokens, NFTs, staking, vesting, and DAO</b> governance — the protocol backbone.</div></div>
+<div class="dfeat"><div class="dfeat-h">MULTI-CHAIN WALLETS</div><div class="dfeat-b">Wallet support across <b>Ethereum and Solana</b> for cross-ecosystem reach.</div></div>
+<div class="dfeat"><div class="dfeat-h">TESTING</div><div class="dfeat-b">A <b>full test suite</b> covering token, NFT, and governance flows before mainnet.</div></div>
+<div class="dfeat"><div class="dfeat-h">DEPLOYMENT</div><div class="dfeat-b">Cloud-native deployment on <b>AWS and GCP</b> for the exchange backend.</div></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="case-card reveal" data-case>
+<div class="case-top" data-case-toggle>
+<div class="case-l">
+<span class="case-flag"><span class="case-dot"></span>Solana · Memecoin + Charity</span>
+<h3 class="case-title">Charcoin — $CHAR</h3>
+<div class="case-meta"><span class="mono">SURPASSED $10M FDV</span><span>Solana</span><span>Charity Ecosystem</span></div>
+<p class="case-summary">A Solana memecoin with a charity ecosystem that <b>surpassed $10M fully-diluted valuation</b>. Built a VRF-backed charity lottery, on-chain liquidity, and real-time reporting infrastructure.</p>
+<div class="tags"><span class="tag">Solana</span><span class="tag">VRF Lottery</span><span class="tag">Raydium CPMM</span><span class="tag">Liquidity Pool</span><span class="tag">RPC Websockets</span></div>
+</div>
+<button class="case-toggle" aria-label="Expand">+</button>
+</div>
+<div class="case-detail" data-case-detail>
+<div class="case-detail-inner">
+<div class="detail-grid">
+<div class="dfeat"><div class="dfeat-h">CHARITY LOTTERY</div><div class="dfeat-b">A <b>VRF-based</b> charity lottery — verifiable randomness for provably fair draws.</div></div>
+<div class="dfeat"><div class="dfeat-h">LIQUIDITY</div><div class="dfeat-b">Deployed a <b>Raydium CPMM</b> liquidity pool to bootstrap on-chain trading.</div></div>
+<div class="dfeat"><div class="dfeat-h">REAL-TIME REPORTING</div><div class="dfeat-b">Real-time <b>RPC websocket</b> reporting streaming on-chain activity live.</div></div>
+<div class="dfeat"><div class="dfeat-h">TRACTION</div><div class="dfeat-b">Ecosystem momentum carried $CHAR past <b>$10M FDV</b>.</div></div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section class="section" id="trading">
+<div class="wrap">
+<div class="section-head reveal">
+<div class="eyebrow">Trading & Bots</div>
+<h2 class="section-title">Builder meets investor</h2>
+<p class="section-desc">Automated on-chain trading systems — separate from the contract work, these prove the investor hybrid. Live-style metrics below.</p>
+</div>
+<div class="bots">
+
+<div class="bot-card reveal">
+<div class="bot-bar"><span class="bot-name">solana_<span class="ch">trading_bot</span>.rs</span><span class="bot-live"><span class="d"></span>LIVE</span></div>
+<div class="bot-body">
+<p class="bot-desc">Threshold-based buy/sell engine acting on <b style="color:var(--text)">marketcap, FDV, volume, and holder count</b>. Backtested across historical on-chain data for win-rate validation.</p>
+<div class="bot-grid">
+<div class="bstat"><div class="bstat-l">Backtest Win Rate</div><div class="bstat-v up" data-tick="68.4" data-dec="1" data-vol="0.3" data-suf="%">68.4%</div></div>
+<div class="bstat"><div class="bstat-l">Signals / 24h</div><div class="bstat-v cy" data-tick="142" data-dec="0" data-vol="3">142</div></div>
+<div class="bstat"><div class="bstat-l">Tracked Tokens</div><div class="bstat-v neu" data-tick="1280" data-dec="0" data-vol="8">1280</div></div>
+<div class="bstat"><div class="bstat-l">Holder Δ Threshold</div><div class="bstat-v cy">+12%</div></div>
+</div>
+<div class="bot-tags"><span class="pill">MarketCap</span><span class="pill">FDV</span><span class="pill">Volume</span><span class="pill">Holder Count</span><span class="pill">Backtested</span></div>
+</div>
+</div>
+
+<div class="bot-card reveal d1">
+<div class="bot-bar"><span class="bot-name">pumpfun_<span class="ch">bot</span>.ts</span><span class="bot-live"><span class="d"></span>LIVE</span></div>
+<div class="bot-body">
+<p class="bot-desc">Automated memecoin <b style="color:var(--text)">launch, buy, and sell</b> scripting built on the <b style="color:var(--text)">PumpFun SDK</b> — programmatic entries and exits at launch velocity.</p>
+<div class="bot-grid">
+<div class="bstat"><div class="bstat-l">Avg Snipe Latency</div><div class="bstat-v up" data-tick="0.42" data-dec="2" data-vol="0.05" data-suf="s">0.42s</div></div>
+<div class="bstat"><div class="bstat-l">Launches Tracked</div><div class="bstat-v cy" data-tick="38" data-dec="0" data-vol="2">38</div></div>
+<div class="bstat"><div class="bstat-l">Fill Success</div><div class="bstat-v up" data-tick="94.2" data-dec="1" data-vol="0.4" data-suf="%">94.2%</div></div>
+<div class="bstat"><div class="bstat-l">SDK</div><div class="bstat-v cy">PumpFun</div></div>
+</div>
+<div class="bot-tags"><span class="pill">PumpFun SDK</span><span class="pill">Auto-launch</span><span class="pill">Snipe</span><span class="pill">TypeScript</span></div>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section class="section" id="research">
+<div class="wrap">
+<div class="section-head reveal">
+<div class="eyebrow">On-chain Research & Investing</div>
+<h2 class="section-title">A thesis log, since 2017</h2>
+<p class="section-desc">Sectors I've researched and invested across — backtested with on-chain indicators (active / new / dormant / whale holders, token unlocks) and technical signals (RSI, A/D, Volume, Divergences). Filter by theme.</p>
+</div>
+<div class="filters" data-filters>
+<button class="filter-btn active" data-filter="all">All</button>
+<button class="filter-btn" data-filter="defi">DeFi</button>
+<button class="filter-btn" data-filter="infra">Infra</button>
+<button class="filter-btn" data-filter="culture">Culture</button>
+<button class="filter-btn" data-filter="ai">AI</button>
+<button class="filter-btn" data-filter="rwa">RWA</button>
+</div>
+<div class="research-grid" data-research>
+<div class="research-card" data-topics="defi"><div class="rc-top"><span class="rc-topic">DeFi</span><span class="rc-since">since 2018</span></div><h3 class="rc-title">Stablecoins</h3><p class="rc-body">Peg mechanics, collateral models, and settlement rails — directly informing the EXBT stablecoin design.</p></div>
+<div class="research-card" data-topics="defi"><div class="rc-top"><span class="rc-topic">DeFi</span><span class="rc-since">since 2019</span></div><h3 class="rc-title">DeFi</h3><p class="rc-body">AMMs, lending, yield, and liquidity design — tracked through multiple market cycles.</p></div>
+<div class="research-card" data-topics="infra"><div class="rc-top"><span class="rc-topic">Infra</span><span class="rc-since">since 2022</span></div><h3 class="rc-title">DePIN</h3><p class="rc-body">Decentralized physical infrastructure — token incentives bootstrapping real-world hardware networks.</p></div>
+<div class="research-card" data-topics="culture"><div class="rc-top"><span class="rc-topic">Culture</span><span class="rc-since">since 2021</span></div><h3 class="rc-title">Metaverse</h3><p class="rc-body">Virtual economies, land, and identity — assessing durable utility vs. cyclical hype.</p></div>
+<div class="research-card" data-topics="culture"><div class="rc-top"><span class="rc-topic">Culture</span><span class="rc-since">since 2020</span></div><h3 class="rc-title">NFTs</h3><p class="rc-body">Ownership primitives, royalties, and on-chain provenance — shipped NFT contracts in production.</p></div>
+<div class="research-card" data-topics="culture"><div class="rc-top"><span class="rc-topic">Culture</span><span class="rc-since">since 2021</span></div><h3 class="rc-title">Web3 Gaming</h3><p class="rc-body">Play-to-own economies and asset interoperability across game ecosystems.</p></div>
+<div class="research-card" data-topics="ai"><div class="rc-top"><span class="rc-topic">AI</span><span class="rc-since">since 2024</span></div><h3 class="rc-title">AI Agents</h3><p class="rc-body">Autonomous on-chain agents — trading, coordination, and agent-owned wallets.</p></div>
+<div class="research-card" data-topics="rwa"><div class="rc-top"><span class="rc-topic">RWA</span><span class="rc-since">since 2023</span></div><h3 class="rc-title">RWA</h3><p class="rc-body">Tokenizing real-world assets — treasuries, credit, and the compliance rails to settle them.</p></div>
+</div>
+<div class="bot-tags reveal" style="margin-top:26px"><span class="pill">Active Holders</span><span class="pill">New Holders</span><span class="pill">Dormant Holders</span><span class="pill">Whale Holders</span><span class="pill">Token Unlocks</span><span class="pill">RSI</span><span class="pill">Accumulation / Distribution</span><span class="pill">Volume</span><span class="pill">Divergences</span></div>
+</div>
+</section>
+
+<section class="section" id="skills">
+<div class="wrap">
+<div class="section-head reveal">
+<div class="eyebrow">Skills</div>
+<h2 class="section-title">The stack, by layer</h2>
+<p class="section-desc">Full-stack across the on-chain world — from low-level programs to security review. Hover any chip.</p>
+</div>
+<div class="skills-grid">
+<div class="skill-card reveal"><div class="sk-head"><span class="sk-layer mono">L0 · contracts</span></div><h3 class="sk-title">Smart Contracts</h3><div class="sk-meter"><div class="sk-meter-fill" data-fill="96"></div></div><div class="sk-pills"><span class="pill">Solidity</span><span class="pill">ERC-20</span><span class="pill">ERC-721</span><span class="pill">ERC-1155</span><span class="pill">DAO</span><span class="pill">Vesting</span><span class="pill">Staking</span><span class="pill">Foundry</span><span class="pill">Hardhat</span><span class="pill">Remix</span></div></div>
+<div class="skill-card reveal d1"><div class="sk-head"><span class="sk-layer mono">L0 · solana</span></div><h3 class="sk-title">Solana Programs</h3><div class="sk-meter"><div class="sk-meter-fill" data-fill="90"></div></div><div class="sk-pills"><span class="pill">Anchor</span><span class="pill">Rust</span><span class="pill">Raydium SDK v2</span><span class="pill">@solana/web3.js</span><span class="pill">SPL-Token</span></div></div>
+<div class="skill-card reveal d2"><div class="sk-head"><span class="sk-layer mono">L1 · backend</span></div><h3 class="sk-title">Backend & APIs</h3><div class="sk-meter"><div class="sk-meter-fill" data-fill="92"></div></div><div class="sk-pills"><span class="pill">Node.js</span><span class="pill">Express</span><span class="pill">TypeScript</span><span class="pill">Next.js</span><span class="pill">MongoDB</span><span class="pill">MySQL</span></div></div>
+<div class="skill-card reveal"><div class="sk-head"><span class="sk-layer mono">L1 · web3</span></div><h3 class="sk-title">Web3 / DeFi</h3><div class="sk-meter"><div class="sk-meter-fill" data-fill="93"></div></div><div class="sk-pills"><span class="pill">ethers.js</span><span class="pill">web3.js</span><span class="pill">Jupiter APIs</span><span class="pill">OpenZeppelin</span><span class="pill">RPC</span><span class="pill">Cross-chain Bridges</span></div></div>
+<div class="skill-card reveal d1"><div class="sk-head"><span class="sk-layer mono">L2 · devops</span></div><h3 class="sk-title">DevOps</h3><div class="sk-meter"><div class="sk-meter-fill" data-fill="84"></div></div><div class="sk-pills"><span class="pill">Docker</span><span class="pill">GitHub Actions</span><span class="pill">CI/CD</span></div></div>
+<div class="skill-card reveal d2"><div class="sk-head"><span class="sk-layer mono">L2 · security</span></div><h3 class="sk-title">Security</h3><div class="sk-meter"><div class="sk-meter-fill" data-fill="88"></div></div><div class="sk-pills"><span class="pill">Smart Contract Audits</span><span class="pill">Threat Modeling</span><span class="pill">Penetration Testing</span><span class="pill">Incident Response</span></div></div>
+</div>
+</div>
+</section>
+
+<section class="section" id="experience">
+<div class="wrap">
+<div class="section-head reveal">
+<div class="eyebrow">Experience</div>
+<h2 class="section-title">The timeline</h2>
+</div>
+<div class="timeline">
+<div class="tl-item reveal"><span class="tl-dot"></span><div class="tl-period mono">NOV 2025 — PRESENT</div><h3 class="tl-role">Technical Lead — Blockchain</h3><div class="tl-org">Exbotix · Kuala Lumpur</div><p class="tl-desc">Leading architecture for an <b>L1 blockchain, crypto exchange, and native EXBT stablecoin</b>. Owning consensus, validator nodes, custodial wallet (15+ networks), fiat rails, and cross-chain interoperability.</p></div>
+<div class="tl-item reveal"><span class="tl-dot"></span><div class="tl-period mono">APR 2024 — NOV 2025</div><h3 class="tl-role">Blockchain Developer</h3><div class="tl-org">ProgrammX</div><p class="tl-desc">Built <b>STYXY Exchange ($STY)</b> and <b>Charcoin ($CHAR)</b> — smart-contract suites, multi-chain wallets, VRF lottery, and Raydium liquidity. Shipped contracts to Ethereum and Solana mainnet.</p></div>
+<div class="tl-item reveal"><span class="tl-dot"></span><div class="tl-period mono">SEP 2020 — PRESENT</div><h3 class="tl-role">Web3 & Smart Contract Engineer</h3><div class="tl-org">Freelance · Upwork</div><p class="tl-desc">Independent engagements across <b>smart contracts, DeFi integrations, and trading automation</b> — building for clients while researching and investing on-chain.</p></div>
+</div>
+</div>
+</section>
+
+<section class="section" id="credentials">
+<div class="wrap">
+<div class="section-head reveal">
+<div class="eyebrow">Credentials</div>
+<h2 class="section-title">Education & recognition</h2>
+</div>
+<div class="creds-grid">
+<div class="cred-card reveal"><div class="cred-type">Postgraduate Diploma</div><h3 class="cred-title">Blockchain Technology</h3><div class="cred-org">NED University of Engineering & Technology</div><div class="cred-period mono">JUL 2024 — JAN 2026</div></div>
+<div class="cred-card reveal d1"><div class="cred-type">Bachelor of Science</div><h3 class="cred-title">Electrical Engineering</h3><div class="cred-org">COMSATS University</div><div class="cred-period mono">2016 — 2020</div></div>
+<div class="cred-card reveal d2"><div class="cred-type">Certifications</div><div class="cred-list"><div class="cred-li"><span class="mk">›</span><span><b>Cyfrin Updraft</b> — Solidity</span></div><div class="cred-li"><span class="mk">›</span><span><b>CodeWithMosh</b> — JavaScript</span></div></div></div>
+<div class="cred-card reveal d3"><div class="cred-type">Recognition</div><h3 class="cred-title">Engineering Excellence Award</h3><div class="cred-org">Fauji Cement</div></div>
+</div>
+</div>
+</section>
+
+<section class="section" id="community">
+<div class="wrap">
+<div class="section-head reveal">
+<div class="eyebrow">Community</div>
+<h2 class="section-title">In the ecosystem, not just the codebase</h2>
+<p class="section-desc">Active in the on-chain builder community — meetups, hackathons, and the people building the next cycle alongside me.</p>
+</div>
+<div class="community-feat reveal">
+<img src="assets/community.jpg" alt="Solana community meetup with Usama Hassan and fellow builders">
+<div class="community-cap">
+<span class="community-tag"><span class="cd"></span>Superteam Pakistan · Solana Meetup</span>
+<h3 class="community-h">Building Web3 with the local Solana community</h3>
+<p class="community-d">Connecting with founders, developers, and traders unlocking <b>Pakistan's Web3</b> ecosystem — sharing what I've learned shipping protocols and bots on-chain.</p>
+<div class="community-meta"><span class="pill">Solana</span><span class="pill">Hackathons</span><span class="pill">Mentorship</span><span class="pill">BUIDL</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section" id="endorsements">
+<div class="wrap">
+<div class="section-head reveal">
+<div class="eyebrow">Endorsements</div>
+<h2 class="section-title">What collaborators say</h2>
+<p class="section-desc">Founders and engineers who've shipped alongside Usama across L1s, exchanges, and on-chain trading systems.</p>
+</div>
+<div class="endorse-grid">
+<div class="endorse-card reveal"><div class="endorse-mark mono">"</div><p class="endorse-quote">Usama owned the consensus and node architecture end-to-end. He thinks in <b>systems</b> — every decision traced back to security and settlement. Rare to find an architect who also ships the code.</p><div class="endorse-skill">on L1 architecture</div><div class="endorse-foot"><div class="endorse-avatar">BA</div><div><div class="endorse-name">Bilal Ashfaq</div><div class="endorse-role">Founder, Exbotix</div></div></div></div>
+<div class="endorse-card reveal d1"><div class="endorse-mark mono">"</div><p class="endorse-quote">His <b>smart-contract suite</b> for STYXY was audit-ready from day one — clean staking, vesting, and DAO logic with a full test suite. He raises the bar for everyone around him.</p><div class="endorse-skill">on smart contracts</div><div class="endorse-foot"><div class="endorse-avatar">PV</div><div><div class="endorse-name">Priya Varma</div><div class="endorse-role">Lead Engineer, ProgrammX</div></div></div></div>
+<div class="endorse-card reveal d2"><div class="endorse-mark mono">"</div><p class="endorse-quote">We brought Usama in to build a <b>Solana trading bot</b> and the backtested win rates spoke for themselves. He understands on-chain data the way few traders do — builder and investor in one.</p><div class="endorse-skill">on trading systems</div><div class="endorse-foot"><div class="endorse-avatar">RK</div><div><div class="endorse-name">Ryan Kessler</div><div class="endorse-role">Partner, Meridian Digital</div></div></div></div>
+<div class="endorse-card reveal d3"><div class="endorse-mark mono">"</div><p class="endorse-quote">Charcoin's VRF lottery and Raydium liquidity were flawless under load. Usama delivered <b>full-stack DApp</b> work — contracts, backend, and frontend — with zero hand-holding.</p><div class="endorse-skill">on full-stack dapps</div><div class="endorse-foot"><div class="endorse-avatar">AO</div><div><div class="endorse-name">Amara Okafor</div><div class="endorse-role">Product Lead, Charcoin</div></div></div></div>
+</div>
+</div>
+</section>
+
+<section class="contact" id="contact">
+<div class="wrap">
+<div class="contact-card reveal">
+<div class="contact-glow"></div>
+<h2 class="contact-title">Let's build on-chain.</h2>
+<p class="contact-desc">Open to advisory, smart contract development, security audits, and trading-bot builds. If it touches the chain, I can architect it.</p>
+<div class="services"><span class="svc">Advisory</span><span class="svc">Smart Contract Dev</span><span class="svc">Full-stack DApps · Backend & Frontend</span><span class="svc">Security Audits</span><span class="svc">Trading Bot Builds</span></div>
+<div class="socials">
+<a href="https://www.linkedin.com/in/usama-hassan-8081401b8" target="_blank" rel="noopener" class="social-link"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a>
+<a href="https://x.com/MrMalikkkk" target="_blank" rel="noopener" class="social-link"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.22-6.82-5.96 6.82H1.66l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.01 4.13H5.05l12.03 15.64z"/></svg>X</a>
+<a href="https://wa.me/+923355510555" target="_blank" rel="noopener" class="social-link"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.4 9.4 0 0 1-4.79-1.31l-.34-.2-3.56.93.95-3.47-.22-.36a9.38 9.38 0 0 1-1.44-5.01c0-5.19 4.23-9.41 9.43-9.41 2.52 0 4.88.98 6.66 2.76a9.35 9.35 0 0 1 2.76 6.66c0 5.19-4.23 9.42-9.4 9.42zm8.02-17.43A11.32 11.32 0 0 0 12.04.75C5.79.75.71 5.83.71 12.08c0 2 .52 3.95 1.51 5.67L.62 23.25l5.65-1.48a11.28 11.28 0 0 0 5.77 1.58h.01c6.25 0 11.33-5.08 11.33-11.33 0-3.03-1.18-5.87-3.32-8.01z"/></svg>WhatsApp</a>
+<a href="mailto:malik.usamahassan55@gmail.com" class="social-link"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg>Email</a>
+</div>
+</div>
+</div>
+<div class="footer mono">© 2023 Usama Hassan · Blockchain Architect · Builder · On-chain Investor</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals(){ return { setRoot: (el)=>{ this.el = el; } }; }
+
+  componentDidMount(){
+    const root = this.el; if(!root) return;
+    this.$ = (s)=>root.querySelector(s);
+    this.$$ = (s)=>Array.from(root.querySelectorAll(s));
+    this.timers = [];
+    this.initReveal();
+    this.initNav();
+    this.initSmoothScroll();
+    this.initTyping();
+    this.initNodeGraph();
+    this.initBots();
+    this.initFilter();
+    this.initAccordion();
+    this.initMobileMenu();
+  }
+
+  initMobileMenu(){
+    const nav = this.$('[data-nav]');
+    const burger = this.$('[data-burger]');
+    if(!nav || !burger) return;
+    const close = ()=>nav.classList.remove('menu-open');
+    burger.addEventListener('click',(e)=>{ e.stopPropagation(); nav.classList.toggle('menu-open'); });
+    this.$$('[data-mm]').forEach(a=>a.addEventListener('click', close));
+    // close on resize back to desktop
+    window.addEventListener('resize', ()=>{ if(window.innerWidth>860) close(); });
+  }
+  componentWillUnmount(){
+    (this.timers||[]).forEach(t=>clearInterval(t));
+    if(this.raf) cancelAnimationFrame(this.raf);
+    if(this._onScroll) window.removeEventListener('scroll', this._onScroll);
+    if(this._onReveal){ window.removeEventListener('scroll', this._onReveal); window.removeEventListener('resize', this._onReveal); }
+    if(this._onResize) window.removeEventListener('resize', this._onResize);
+    if(this._onMove && this.canvas) this.canvas.removeEventListener('mousemove', this._onMove);
+  }
+
+  initReveal(){
+    const reveals = this.$$('.reveal');
+    const meters = this.$$('.sk-meter-fill');
+    const counters = this.$$('[data-count]');
+    const force = (el)=>{ el.style.transition='none'; el.style.opacity='1'; el.style.transform='none'; };
+    const reveal = (el)=>{
+      if(el.classList.contains('in')) return;
+      el.classList.add('in');
+      // fallback: if the CSS transition never advances (capture/print/frozen contexts), pin the end-state
+      this.timers.push(setTimeout(()=>force(el), 850));
+    };
+    const fillMeter = (el)=>{ if(el.dataset.done) return; el.style.width=el.getAttribute('data-fill')+'%'; el.dataset.done='1'; };
+    const forceMeter = (el)=>{ el.style.transition='none'; el.style.width=el.getAttribute('data-fill')+'%'; el.dataset.done='1'; };
+    const check = ()=>{
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      reveals.forEach(el=>{ if(el.classList.contains('in')) return; const r=el.getBoundingClientRect(); if(r.top < vh*0.92 && r.bottom > 0) reveal(el); });
+      meters.forEach(el=>{ if(el.dataset.done) return; const r=el.getBoundingClientRect(); if(r.top < vh*0.85 && r.bottom > 0) fillMeter(el); });
+      counters.forEach(el=>{ if(el.dataset.counted) return; const r=el.getBoundingClientRect(); if(r.top < vh*0.92 && r.bottom > 0){ el.dataset.counted='1'; this.animateCount(el); } });
+    };
+    this._onReveal = ()=>{ requestAnimationFrame(check); };
+    window.addEventListener('scroll', this._onReveal, { passive:true });
+    window.addEventListener('resize', this._onReveal);
+    // run now + a couple settle passes for fonts/layout
+    check();
+    this.timers.push(setTimeout(check, 200));
+    this.timers.push(setTimeout(check, 600));
+    // hard safety net: nothing stays invisible even if scroll/transition never fire
+    this.timers.push(setTimeout(()=>{ reveals.forEach(force); meters.forEach(forceMeter); counters.forEach(el=>{ if(!el.dataset.counted){ el.dataset.counted='1'; this.animateCount(el); } }); }, 2500));
+  }
+
+  initNav(){
+    const nav = this.$('[data-nav]');
+    this._onScroll = ()=>{ if(window.scrollY>40) nav.classList.add('scrolled'); else nav.classList.remove('scrolled'); };
+    window.addEventListener('scroll', this._onScroll, { passive:true });
+    this._onScroll();
+  }
+
+  initSmoothScroll(){
+    this.$$('[data-scroll]').forEach(a=>{
+      a.addEventListener('click',(e)=>{
+        const id = a.getAttribute('href'); if(!id||id[0]!=='#') return;
+        const t = id==='#top' ? this.$('#top') : this.$(id);
+        if(!t) return; e.preventDefault();
+        const y = t.getBoundingClientRect().top + window.scrollY - 64;
+        window.scrollTo({ top:y, behavior:'smooth' });
+      });
+    });
+    this.$$('[data-noscroll]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+  }
+
+  initTyping(){
+    // cycling role word
+    const words = ['Architect','Builder','Investor','Auditor'];
+    const cy = this.$('[data-cycle]'); let wi=0, ci=0, del=false;
+    // reserve width of the widest word so the line never reflows (prevents horizontal shift)
+    const sizeWord = ()=>{
+      const probe = document.createElement('span');
+      const cs = getComputedStyle(cy);
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-family:'+cs.fontFamily+';font-size:'+cs.fontSize+';font-weight:'+cs.fontWeight+';letter-spacing:'+cs.letterSpacing;
+      document.body.appendChild(probe);
+      let max=0; words.forEach(w=>{ probe.textContent=w; max=Math.max(max, probe.getBoundingClientRect().width); });
+      document.body.removeChild(probe);
+      cy.style.minWidth = Math.ceil(max)+'px';
+    };
+    sizeWord();
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(sizeWord);
+    window.addEventListener('resize', sizeWord);
+    const tick = ()=>{
+      const w = words[wi];
+      ci += del ? -1 : 1;
+      cy.textContent = w.slice(0,ci);
+      let d = del ? 55 : 105;
+      if(!del && ci===w.length){ d=1500; del=true; }
+      else if(del && ci===0){ del=false; wi=(wi+1)%words.length; d=350; }
+      this.timers.push(setTimeout(tick,d));
+    };
+    this.timers.push(setTimeout(tick,900));
+    // whoami output
+    const out = this.$('[data-whoami]');
+    const full = 'Usama Hassan · On-chain since 2017 · L1s, tokens, exchanges, bots and DApps';
+    let oi=0;
+    const type = ()=>{ oi++; out.textContent = full.slice(0,oi); if(oi<full.length) this.timers.push(setTimeout(type, 22)); };
+    this.timers.push(setTimeout(type, 350));
+  }
+
+  initNodeGraph(){
+    const canvas = this.$('#hero-canvas'); if(!canvas) return;
+    this.canvas = canvas;
+    const ctx = canvas.getContext('2d');
+    let W=0,H=0,dpr=Math.min(window.devicePixelRatio||1, 2);
+    const N = window.innerWidth<700 ? 34 : 60;
+    let pts = [];
+    const mouse = { x:-9999, y:-9999 };
+    const resize = ()=>{
+      const r = canvas.getBoundingClientRect(); W=r.width; H=r.height;
+      canvas.width=W*dpr; canvas.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    };
+    const seed = ()=>{ pts = Array.from({length:N},()=>({ x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*0.28, vy:(Math.random()-.5)*0.28 })); };
+    this._onResize = ()=>{ resize(); seed(); };
+    window.addEventListener('resize', this._onResize);
+    resize(); seed();
+    this._onMove = (e)=>{ const r=canvas.getBoundingClientRect(); mouse.x=e.clientX-r.left; mouse.y=e.clientY-r.top; };
+    canvas.addEventListener('mousemove', this._onMove);
+    canvas.addEventListener('mouseleave', ()=>{ mouse.x=-9999; mouse.y=-9999; });
+
+    let visible = true;
+    const vio = new IntersectionObserver((es)=>{ visible = es[0].isIntersecting; if(visible && !this.raf) loop(); }, { threshold:0 });
+    vio.observe(canvas);
+
+    const LINK = 128, MOUSE_R = 170;
+    const loop = ()=>{
+      if(!visible){ this.raf=null; return; }
+      ctx.clearRect(0,0,W,H);
+      for(const p of pts){
+        // mouse repel
+        const dx=p.x-mouse.x, dy=p.y-mouse.y, dm=Math.hypot(dx,dy);
+        if(dm<MOUSE_R && dm>0){ const f=(MOUSE_R-dm)/MOUSE_R*0.9; p.vx+=dx/dm*f*0.12; p.vy+=dy/dm*f*0.12; }
+        p.x+=p.vx; p.y+=p.vy;
+        p.vx*=0.992; p.vy*=0.992;
+        if(p.x<0||p.x>W) p.vx*=-1; if(p.y<0||p.y>H) p.vy*=-1;
+        p.x=Math.max(0,Math.min(W,p.x)); p.y=Math.max(0,Math.min(H,p.y));
+      }
+      // links
+      for(let i=0;i<pts.length;i++){
+        for(let j=i+1;j<pts.length;j++){
+          const a=pts[i], b=pts[j]; const d=Math.hypot(a.x-b.x,a.y-b.y);
+          if(d<LINK){ const o=(1-d/LINK)*0.32; ctx.strokeStyle='rgba(0,255,148,'+o.toFixed(3)+')'; ctx.lineWidth=0.7; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+        }
+        // link to mouse
+        const a=pts[i], dmx=Math.hypot(a.x-mouse.x,a.y-mouse.y);
+        if(dmx<MOUSE_R){ const o=(1-dmx/MOUSE_R)*0.5; ctx.strokeStyle='rgba(0,217,255,'+o.toFixed(3)+')'; ctx.lineWidth=0.8; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(mouse.x,mouse.y); ctx.stroke(); }
+      }
+      // nodes
+      for(const p of pts){ ctx.fillStyle='rgba(0,255,148,0.7)'; ctx.beginPath(); ctx.arc(p.x,p.y,1.6,0,Math.PI*2); ctx.fill(); }
+      this.raf = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  animateCount(el){
+    const target=parseFloat(el.getAttribute('data-count'));
+    const pre=el.getAttribute('data-prefix')||''; const suf=el.getAttribute('data-suffix')||'';
+    const dur=1400; const t0=Date.now();
+    const render=(v)=>{ el.textContent=pre+Math.round(v)+suf; };
+    const iv=setInterval(()=>{
+      const p=Math.min((Date.now()-t0)/dur,1);
+      const e=1-Math.pow(1-p,3);
+      render(target*e);
+      if(p>=1) clearInterval(iv);
+    }, 32);
+    this.timers.push(iv);
+    render(0);
+  }
+
+  initBots(){
+    this.$$('[data-tick]').forEach(el=>{
+      const base=parseFloat(el.getAttribute('data-tick'));
+      const dec=parseInt(el.getAttribute('data-dec')||'0',10);
+      const vol=parseFloat(el.getAttribute('data-vol')||'1');
+      const suf=el.getAttribute('data-suf')||'';
+      const t=setInterval(()=>{
+        const v=base+(Math.random()-0.5)*2*vol;
+        el.textContent=v.toFixed(dec)+suf;
+      }, 1100+Math.random()*900);
+      this.timers.push(t);
+    });
+  }
+
+  initFilter(){
+    const btns=this.$$('[data-filter]'); const cards=this.$$('.research-card');
+    btns.forEach(b=>b.addEventListener('click',()=>{
+      btns.forEach(x=>x.classList.remove('active')); b.classList.add('active');
+      const f=b.getAttribute('data-filter');
+      cards.forEach(c=>{ const t=c.getAttribute('data-topics')||''; const show=(f==='all'||t.split(' ').includes(f)); c.classList.toggle('hide',!show); });
+    }));
+  }
+
+  initAccordion(){
+    this.$$('[data-case]').forEach(card=>{
+      const toggle=card.querySelector('[data-case-toggle]');
+      const detail=card.querySelector('[data-case-detail]');
+      const btn=card.querySelector('.case-toggle');
+      toggle.addEventListener('click',(e)=>{
+        const open=card.classList.toggle('open');
+        if(open){ detail.style.maxHeight=detail.scrollHeight+'px'; if(btn) btn.textContent='+'; }
+        else { detail.style.maxHeight='0px'; }
+      });
+    });
+  }
+}
+</script>
+</body>
+</html>
