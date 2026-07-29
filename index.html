@@ -13,11 +13,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0A0A0B;--bg2:#0E0E11;--bg3:#141419;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--text:#ECECEE;--muted:#8C8C94;--faint:#5A5A62;--green:#00FF94;--cyan:#00D9FF;--glow:rgba(0,255,148,.14)}
-html[data-theme="light"]{--bg:#F5F5F8;--bg2:#EBEBEF;--bg3:#E2E2E8;--line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.16);--text:#0D0D10;--muted:#52525C;--faint:#8A8A96;--green:#00965C;--cyan:#0088B0;--glow:rgba(0,150,92,.08)}
-html[data-theme="light"] .nav.scrolled{background:rgba(245,245,248,.88)}
-html[data-theme="light"] .mobile-menu{background:rgba(245,245,248,.97)}
-html[data-theme="light"] .hero-photo::after{background:linear-gradient(180deg,rgba(245,245,248,.55),transparent 24%,transparent 62%,rgba(245,245,248,.88)),linear-gradient(90deg,rgba(245,245,248,.88),rgba(245,245,248,.38) 24%,transparent 46%)}
-html[data-theme="light"] .community-feat::after{background:linear-gradient(180deg,rgba(245,245,248,.2),transparent 28%,transparent 50%,rgba(245,245,248,.94)),linear-gradient(90deg,rgba(245,245,248,.72),transparent 58%)}
+html[data-theme="light"]{--bg:#EAECE6;--bg2:#FFFFFF;--bg3:#F2F3EF;--line:rgba(0,0,0,.07);--line2:rgba(0,0,0,.12);--text:#111112;--muted:#636370;--faint:#9A9AA6;--green:#2E7D52;--cyan:#1A7A8C;--glow:rgba(46,125,82,.06)}
+html[data-theme="light"] .nav.scrolled{background:rgba(234,236,230,.90)}
+html[data-theme="light"] .mobile-menu{background:rgba(234,236,230,.97)}
+html[data-theme="light"] .hero-photo::after{background:linear-gradient(180deg,rgba(234,236,230,.55),transparent 24%,transparent 62%,rgba(234,236,230,.88)),linear-gradient(90deg,rgba(234,236,230,.88),rgba(234,236,230,.38) 24%,transparent 46%)}
+html[data-theme="light"] .community-feat::after{background:linear-gradient(180deg,rgba(234,236,230,.2),transparent 28%,transparent 50%,rgba(234,236,230,.94)),linear-gradient(90deg,rgba(234,236,230,.72),transparent 58%)}
+html[data-theme="light"] .contact-card{border-color:rgba(46,125,82,.2);box-shadow:0 0 60px rgba(46,125,82,.08)}
+html[data-theme="light"] .case-card.featured{border-color:rgba(46,125,82,.25)}
+html[data-theme="light"] .research-card:hover{border-color:rgba(46,125,82,.25)}
 html[data-theme="light"] .btn-primary{color:#fff}
 html[data-theme="light"] .nav-cta:hover{color:#fff}
 html[data-theme="light"] .filter-btn.active{color:#fff}
@@ -734,8 +737,8 @@ class Component extends DCLogic {
       if(!visible){ this.raf=null; return; }
       ctx.clearRect(0,0,W,H);
       const lt = document.documentElement.getAttribute('data-theme')==='light';
-      const gRGB = lt ? '0,150,92' : '0,255,148';
-      const cRGB = lt ? '0,136,176' : '0,217,255';
+      const gRGB = lt ? '46,125,82' : '0,255,148';
+      const cRGB = lt ? '26,122,140' : '0,217,255';
       for(const p of pts){
         // mouse repel
         const dx=p.x-mouse.x, dy=p.y-mouse.y, dm=Math.hypot(dx,dy);
