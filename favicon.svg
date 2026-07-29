@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <rect width="32" height="32" rx="7" fill="#0A0A0B"/>
-  <rect x="1" y="1" width="30" height="30" rx="6.5" fill="none" stroke="#00FF94" stroke-width="1"/>
-  <text x="16" y="21" text-anchor="middle" fill="#00FF94" font-family="'JetBrains Mono',ui-monospace,monospace" font-weight="700" font-size="13">UH</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#00FF94"></stop>
+<stop offset="1" stop-color="#00D9FF"></stop>
+</linearGradient>
+</defs>
+<rect width="64" height="64" rx="14" fill="#0A0A0B"></rect>
+<polygon points="10,10 54,10 54,42 42,54 10,54" fill="none" stroke="url(#g)" stroke-width="2.4"></polygon>
+<text x="32" y="39" font-family="Orbitron, sans-serif" font-weight="800" font-size="22" fill="#00FF94" text-anchor="middle">UH</text>
+<circle cx="48" cy="48" r="2.6" fill="#00D9FF"></circle>
 </svg>
